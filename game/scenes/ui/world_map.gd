@@ -1,17 +1,9 @@
 extends CanvasLayer
 
-## Fast-travel World Map overlay showing Jogja <-> Medieval Fantasy locations.
+## Fast-travel World Map overlay with real scene transitions.
 
 signal location_selected(location_id: String)
 signal closed
-
-const LOCATIONS: Array = [
-	{"id": "kontrakan", "name": "Joko Kanthil Residence (Kontrakan)", "unlocked": true, "note": "Base Camp & Kamar Garasi Majid"},
-	{"id": "soto_simbok", "name": "Simbok's Broth Tavern (Soto Simbok)", "unlocked": false, "note": "Buka di Sprint 3 (Ch.1)"},
-	{"id": "masjid_muhajirin", "name": "Sanctuary of Muhajirin (Masjid)", "unlocked": false, "note": "Buka di Sprint 4 (Ch.2)"},
-	{"id": "amikom", "name": "Citadel of Amikom (Kampus)", "unlocked": false, "note": "Buka di Sprint 4 (Ch.2)"},
-	{"id": "maguwo", "name": "Colosseum of Maguwo (Maguwoharjo)", "unlocked": false, "note": "Buka di Sprint 5 (Ch.4)"},
-]
 
 @onready var list_box: VBoxContainer = %LocationsBox
 
@@ -19,10 +11,10 @@ const LOCATIONS: Array = [
 func _ready() -> void:
 	visible = false
 	%CloseBtn.pressed.connect(close)
-	_build_list()
 
 
 func open() -> void:
+	_build_list()
 	visible = true
 
 
@@ -32,16 +24,32 @@ func close() -> void:
 
 
 func _build_list() -> void:
-	for loc: Dictionary in LOCATIONS:
+	for c: Node in list_box.get_children():
+		c.queue_free()
+
+	var locs: Array = [
+		{"id": "kontrakan", "scene": "res://scenes/overworld/kontrakan.tscn", "name": "Joko Kanthil Residence (Kontrakan)", "unlocked": true, "note": "Base Camp & Garasi Majid"},
+		{"id": "soto_simbok", "scene": "res://scenes/overworld/soto_simbok.tscn", "name": "Simbok's Broth Tavern (Soto Simbok)", "unlocked": true, "note": "Toko Makanan Buff HP/SP"},
+		{"id": "ch1_alley", "scene": "res://scenes/dungeons/ch1_alley.tscn", "name": "Gang Gelap Pemburu Jeremy [DUNGEON CH.1]", "unlocked": GameState.ch1_stage >= 3, "note": "Buka setelah lapor Pak Joko" if GameState.ch1_stage < 3 else "Kejar Phantom Bike Thief!"},
+		{"id": "amikom", "scene": "", "name": "Citadel of Amikom (Kampus)", "unlocked": false, "note": "Chapter 2 (Sprint 4)"},
+		{"id": "maguwo", "scene": "", "name": "Colosseum of Maguwo (Stadion)", "unlocked": false, "note": "Chapter 4 (Sprint 5)"},
+	]
+
+	for loc: Dictionary in locs:
 		var btn: Button = Button.new()
 		var unlocked: bool = bool(loc["unlocked"])
 		btn.text = "%s — %s" % [String(loc["name"]), String(loc["note"])]
 		btn.disabled = not unlocked
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(340, 26)
+		btn.custom_minimum_size = Vector2(360, 24)
+		var scene_path: String = String(loc["scene"])
 		var loc_id: String = String(loc["id"])
 		btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui")
 			close()
 			location_selected.emit(loc_id)
+			if scene_path != "" and ResourceLoader.exists(scene_path):
+				GameState.last_overworld_pos = Vector2.ZERO
+				SceneRouter.goto_scene(scene_path)
 		)
 		list_box.add_child(btn)

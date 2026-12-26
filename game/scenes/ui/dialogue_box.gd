@@ -58,6 +58,7 @@ func close() -> void:
 
 
 func _show_current_line() -> void:
+	AudioManager.play_sfx("blip", 0.12)
 	var entry: Dictionary = _lines[_index]
 	speaker_label.text = String(entry.get("speaker", ""))
 	text_label.text = String(entry.get("text", ""))

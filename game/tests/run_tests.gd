@@ -75,11 +75,14 @@ func _test_save_load_roundtrip() -> void:
 
 func _test_boot_scene_loads() -> void:
 	for path: String in [
+		"res://scenes/ui/title_screen.tscn",
 		"res://scenes/ui/boot_test.tscn",
 		"res://scenes/ui/dialogue_box.tscn",
 		"res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/world_map.tscn",
 		"res://scenes/overworld/kontrakan.tscn",
+		"res://scenes/overworld/soto_simbok.tscn",
+		"res://scenes/dungeons/ch1_alley.tscn",
 		"res://scenes/battle/battle_scene.tscn",
 	]:
 		var packed: PackedScene = load(path)
@@ -129,3 +132,12 @@ func _test_combat_engine() -> void:
 	var agi_full: int = khoirul.effective_agi()
 	khoirul.hp = 40
 	_assert(khoirul.effective_agi() > agi_full, "Khoirul Stamina Puasa boosts AGI below 50% HP")
+
+	# 6. Shop & Item system + Bike Thief Boss encounter
+	var gs: Node = root.get_node_or_null("GameState")
+	gs.rupiah_gold = 20000
+	_assert(gs.buy_item("soto_simbok"), "GameState.buy_item('soto_simbok') succeeds")
+	_assert(gs.rupiah_gold == 8000, "RpG deducted accurately after buying Soto Simbok")
+	_assert(gs.consume_item("soto_simbok"), "GameState.consume_item succeeds")
+	var boss_enc: Array[BattlerData] = BattleRoster.create_encounter("bike_thief")
+	_assert(boss_enc.size() == 2 and boss_enc[0].id == "bike_thief", "Phantom Bike Thief Boss encounter builds cleanly")

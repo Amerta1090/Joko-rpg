@@ -8,6 +8,16 @@ static func create_party() -> Array[BattlerData]:
 	return [_make_majid(), _make_khoirul(), _make_aan(), _make_agung()]
 
 
+static func create_encounter(encounter_id: String) -> Array[BattlerData]:
+	match encounter_id:
+		"bike_thief":
+			return [_make_bike_thief(), _make_lampu_rt()]
+		"alley_patrol":
+			return [_make_kucing_garong(), _make_lampu_rt()]
+		_:
+			return create_tukang_sayur_encounter()
+
+
 static func create_tukang_sayur_encounter() -> Array[BattlerData]:
 	return [_make_tukang_sayur(), _make_kucing_garong(), _make_lampu_rt()]
 
@@ -26,8 +36,10 @@ static func _make_majid() -> BattlerData:
 	b.sprite_path = "res://assets/sprites/mc_majid_idle.png"
 	b.portrait_id = "majid"
 	b.affinities = {SkillData.Element.LANTERN: "RESIST"}
+	var basic_name: String = "Keranjang Handoko" if GameState.has_flag("has_handoko") else "Tabrak Jeremy"
+	var basic_pow: int = 18 if GameState.has_flag("has_handoko") else 14
 	b.skills = [
-		SkillData.make("majid_basic", "Tabrak Jeremy", "Serangan fisik cepat.", SkillData.Element.STRIKE, 0, 14),
+		SkillData.make("majid_basic", basic_name, "Serangan sepeda andalan Majid.", SkillData.Element.STRIKE, 0, basic_pow),
 		SkillData.make("majid_asdos", "Asdos Lecture", "Damage Code & ungkap Weakness musuh.", SkillData.Element.CODE, 8, 22, SkillData.TargetType.SINGLE_ENEMY, SkillData.Kind.ANALYZE),
 		SkillData.make("majid_barokah", "Barokah Daaru Hiraa", "Pulihkan HP seluruh party (+30% pasif).", SkillData.Element.LANTERN, 12, 34, SkillData.TargetType.ALL_ALLIES, SkillData.Kind.HEAL),
 	]
@@ -172,5 +184,30 @@ static func _make_lampu_rt() -> BattlerData:
 	]
 	e.xp_reward = 30
 	e.rpg_reward = 10000
+	e.init_runtime()
+	return e
+
+
+static func _make_bike_thief() -> BattlerData:
+	var e: BattlerData = BattlerData.new()
+	e.id = "bike_thief"
+	e.display_name = "Phantom Bike Thief"
+	e.is_player = false
+	e.max_hp = 195
+	e.max_sp = 50
+	e.atk = 21
+	e.def = 11
+	e.agi = 19
+	e.sprite_path = "res://assets/sprites/enemy_bike_thief.png"
+	e.affinities = {
+		SkillData.Element.STRIDE: "WEAK",
+		SkillData.Element.RESOLVE: "WEAK",
+		SkillData.Element.STRIKE: "RESIST",
+	}
+	e.skills = [
+		SkillData.make("stolen_drift", "Drift Sepeda Curian!", "Tabrakan kencang memakai Jeremy.", SkillData.Element.STRIDE, 0, 20),
+	]
+	e.xp_reward = 110
+	e.rpg_reward = 35000
 	e.init_runtime()
 	return e

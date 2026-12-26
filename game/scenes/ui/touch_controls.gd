@@ -24,9 +24,18 @@ func _ready() -> void:
 	_bind_dpad(%BtnDown, "down")
 	_bind_dpad(%BtnLeft, "left")
 	_bind_dpad(%BtnRight, "right")
-	interact_btn.pressed.connect(func() -> void: interact_pressed.emit())
-	%MapBtn.pressed.connect(func() -> void: map_pressed.emit())
-	%SaveBtn.pressed.connect(func() -> void: save_pressed.emit())
+	interact_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui")
+		interact_pressed.emit()
+	)
+	%MapBtn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui")
+		map_pressed.emit()
+	)
+	%SaveBtn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui")
+		save_pressed.emit()
+	)
 	TimeManager.time_changed.connect(_on_time_changed)
 	toast_label.visible = false
 	_refresh_hud()
@@ -74,9 +83,10 @@ func _on_time_changed(_day: int, _phase: int) -> void:
 
 func _refresh_hud() -> void:
 	var jumat_tag: String = " [JUMAT!]" if TimeManager.is_jumat() else ""
-	hud_label.text = "Hari %d - %s%s | RpG %d" % [
+	hud_label.text = "Hari %d - %s%s | RpG %d\n%s" % [
 		TimeManager.day,
 		TimeManager.get_phase_label(),
 		jumat_tag,
 		GameState.rupiah_gold,
+		GameState.get_objective_text(),
 	]
