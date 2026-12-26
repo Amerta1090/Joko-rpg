@@ -1,0 +1,81 @@
+extends SceneTree
+
+## Headless smoke/unit test runner:
+##   godot --headless --path game --script res://tests/run_tests.gd
+
+var _failures: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run_all")
+
+
+func _assert(cond: bool, msg: String) -> void:
+	if not cond:
+		push_error("FAIL: " + msg)
+		printerr("FAIL: " + msg)
+		_failures += 1
+	else:
+		print("PASS: " + msg)
+
+
+func _run_all() -> void:
+	print("=== Joko Kanthil Headless Tests ===")
+	_test_autoloads_and_time()
+	_test_save_load_roundtrip()
+	_test_boot_scene_loads()
+	if _failures > 0:
+		printerr("Tests failed: %d" % _failures)
+		quit(1)
+	else:
+		print("All tests passed!")
+		quit(0)
+
+
+func _test_autoloads_and_time() -> void:
+	var gs: Node = root.get_node_or_null("GameState")
+	var tm: Node = root.get_node_or_null("TimeManager")
+	_assert(gs != null, "GameState autoload loaded")
+	_assert(tm != null, "TimeManager autoload loaded")
+	if tm == null:
+		return
+	var start_day: int = tm.day
+	for i in range(4):
+		tm.advance_phase()
+	_assert(tm.day == start_day + 1, "4 phase advances increment day by 1")
+	_assert(tm.current_phase == tm.Phase.SUBUH_PAGI, "Cycle wraps to SUBUH_PAGI")
+
+
+func _test_save_load_roundtrip() -> void:
+	var gs: Node = root.get_node_or_null("GameState")
+	var tm: Node = root.get_node_or_null("TimeManager")
+	var sm: Node = root.get_node_or_null("SaveManager")
+	if gs == null or tm == null or sm == null:
+		_assert(false, "SaveManager/GameState/TimeManager available")
+		return
+	gs.chapter = 2
+	gs.rupiah_gold = 77700
+	gs.set_flag("jeremy_stolen", true)
+	tm.day = 5
+	var err_save: Error = sm.save_slot(99)
+	_assert(err_save == OK, "SaveManager.save_slot(99) succeeds")
+
+	gs.chapter = 1
+	gs.rupiah_gold = 0
+	gs.set_flag("jeremy_stolen", false)
+	tm.day = 1
+
+	var err_load: Error = sm.load_slot(99)
+	_assert(err_load == OK, "SaveManager.load_slot(99) succeeds")
+	_assert(gs.chapter == 2 and gs.rupiah_gold == 77700, "GameState restored from save")
+	_assert(gs.has_flag("jeremy_stolen"), "Story flag restored from save")
+	_assert(tm.day == 5 and tm.is_jumat(), "TimeManager day & Jumat flag restored")
+
+
+func _test_boot_scene_loads() -> void:
+	var packed: PackedScene = load("res://scenes/ui/boot_test.tscn")
+	_assert(packed != null, "boot_test.tscn loads cleanly")
+	if packed != null:
+		var inst: Node = packed.instantiate()
+		_assert(inst != null, "boot_test.tscn instantiates")
+		inst.free()
