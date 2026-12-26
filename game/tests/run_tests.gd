@@ -73,9 +73,16 @@ func _test_save_load_roundtrip() -> void:
 
 
 func _test_boot_scene_loads() -> void:
-	var packed: PackedScene = load("res://scenes/ui/boot_test.tscn")
-	_assert(packed != null, "boot_test.tscn loads cleanly")
-	if packed != null:
-		var inst: Node = packed.instantiate()
-		_assert(inst != null, "boot_test.tscn instantiates")
-		inst.free()
+	for path: String in [
+		"res://scenes/ui/boot_test.tscn",
+		"res://scenes/ui/dialogue_box.tscn",
+		"res://scenes/ui/touch_controls.tscn",
+		"res://scenes/ui/world_map.tscn",
+		"res://scenes/overworld/kontrakan.tscn",
+	]:
+		var packed: PackedScene = load(path)
+		_assert(packed != null, "%s loads cleanly" % path)
+		if packed != null:
+			var inst: Node = packed.instantiate()
+			_assert(inst != null, "%s instantiates" % path)
+			inst.free()
