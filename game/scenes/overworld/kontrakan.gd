@@ -176,12 +176,24 @@ func _spawn_npcs_and_objects() -> void:
 		])
 	)
 	_add_npc(
-		"Bu Emma", "", "res://assets/sprites/npc_bu_emma_idle.png",
+		"Bu Emma", "bu_emma", "res://assets/sprites/npc_bu_emma_idle.png",
 		Vector2(11.5 * TILE_SIZE, 14 * TILE_SIZE),
 		PackedStringArray([
 			"Eh Mas Majid, kontrakan aman to? Kalau ada apa-apa soal rumah langsung bilang Ibu ya.",
 			"Ngomong-ngomong, Pak Joko tetangga sebelah akhir-akhir ini kok sering mondar-mandir malem-malem..."
 		])
+	)
+	_add_npc(
+		"Pak Joko (RT)", "pak_joko", "res://assets/sprites/enemy_lampu_rt.png",
+		Vector2(16 * TILE_SIZE, 14.2 * TILE_SIZE),
+		PackedStringArray([
+			"Lho Mas Majid... lampu kontrakan kemarin sudah saya ganti sekalian ya pas kalian pulang Lebaran.",
+			"Soal sepeda hilang? Wah, itu urusan masing-masing to, saya kan cuma RT..."
+		])
+	)
+	_add_battle_npc(
+		"Tukang Sayur!", "res://assets/sprites/enemy_tukang_sayur.png",
+		Vector2(7.5 * TILE_SIZE, 14.2 * TILE_SIZE)
 	)
 
 	# Interactive objects
@@ -234,8 +246,44 @@ func _add_object(obj_name: String, pos: Vector2, act_type: String) -> void:
 	_interactables.append(area)
 
 
+func _add_battle_npc(npc_name: String, sprite_path: String, pos: Vector2) -> void:
+	var area: Area2D = Area2D.new()
+	area.set_script(preload("res://scripts/overworld/interactable.gd"))
+	area.position = pos
+	area.display_name = npc_name
+	area.action_type = "battle_tukang_sayur"
+
+	var spr: Sprite2D = Sprite2D.new()
+	spr.texture = load(sprite_path)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.scale = Vector2(0.75, 0.75)
+	spr.offset = Vector2(0, -4)
+	area.add_child(spr)
+
+	var col: CollisionShape2D = CollisionShape2D.new()
+	var shape: CircleShape2D = CircleShape2D.new()
+	shape.radius = 14.0
+	col.shape = shape
+	area.add_child(col)
+
+	area.interacted.connect(_on_interactable_triggered)
+	add_child(area)
+	_interactables.append(area)
+
+
 func _on_interactable_triggered(item: Area2D) -> void:
 	match String(item.action_type):
+		"battle_tukang_sayur":
+			var lines: Array[Dictionary] = [{
+				"speaker": "Aan",
+				"portrait": "aan",
+				"text": "TING-TONG TING-TONG! Tuh kan Tukang Sayur bunyiin bel lagi! Sikat bareng-bareng, Jid!",
+			}]
+			var choices: Array[Dictionary] = [
+				{"id": "start_battle", "label": "Tantang Tukang Sayur! (Battle)"},
+				{"id": "cancel", "label": "Tahan emosi dulu"},
+			]
+			dialogue_box.start_dialogue(lines, choices)
 		"bed":
 			var lines: Array[Dictionary] = [{
 				"speaker": "Majid",
@@ -270,3 +318,7 @@ func _on_dialogue_choice(choice_id: String) -> void:
 		TimeManager.advance_phase()
 		_quick_save()
 		touch_controls.show_toast("Sekarang: %s (Hari %d)" % [TimeManager.get_phase_label(), TimeManager.day])
+	elif choice_id == "start_battle":
+		GameState.last_overworld_scene = "res://scenes/overworld/kontrakan.tscn"
+		GameState.last_overworld_pos = player.global_position
+		SceneRouter.goto_scene("res://scenes/battle/battle_scene.tscn")

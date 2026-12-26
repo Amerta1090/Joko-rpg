@@ -24,6 +24,7 @@ func _run_all() -> void:
 	_test_autoloads_and_time()
 	_test_save_load_roundtrip()
 	_test_boot_scene_loads()
+	_test_combat_engine()
 	if _failures > 0:
 		printerr("Tests failed: %d" % _failures)
 		quit(1)
@@ -79,6 +80,7 @@ func _test_boot_scene_loads() -> void:
 		"res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/world_map.tscn",
 		"res://scenes/overworld/kontrakan.tscn",
+		"res://scenes/battle/battle_scene.tscn",
 	]:
 		var packed: PackedScene = load(path)
 		_assert(packed != null, "%s loads cleanly" % path)
@@ -86,3 +88,44 @@ func _test_boot_scene_loads() -> void:
 			var inst: Node = packed.instantiate()
 			_assert(inst != null, "%s instantiates" % path)
 			inst.free()
+
+
+func _test_combat_engine() -> void:
+	var eng: CombatEngine = CombatEngine.new()
+	var party: Array[BattlerData] = BattleRoster.create_party()
+	var enemies: Array[BattlerData] = BattleRoster.create_tukang_sayur_encounter()
+	eng.setup(party, enemies, 42)
+
+	var majid: BattlerData = party[0]
+	var khoirul: BattlerData = party[1]
+	var aan: BattlerData = party[2]
+	var agung: BattlerData = party[3]
+	var tukang: BattlerData = enemies[0]
+	var kucing: BattlerData = enemies[1]
+	var lampu: BattlerData = enemies[2]
+
+	# 1. Weakness hit triggers DOWN & ONE MORE!
+	var res1: Dictionary = eng.execute_action(aan, aan.skills[1], tukang, true)  # Murka Bel Pagi (RESOLVE)
+	_assert(res1["ok"] and res1["one_more"] and tukang.is_down, "Aan RESOLVE weakness triggers DOWN + ONE MORE on Tukang Sayur")
+
+	# 2. Down remaining 2 enemies -> unlocks KEROYOKAN KONTRAKAN!
+	eng.execute_action(khoirul, khoirul.skills[1], kucing, true)  # STRIDE weak
+	eng.execute_action(majid, majid.skills[1], lampu, true)       # CODE weak + Analyze
+	_assert(lampu.analyzed, "Majid Asdos Lecture analyzes enemy")
+	_assert(eng.can_keroyokan(), "All 3 enemies DOWN unlocks KEROYOKAN KONTRAKAN")
+
+	# 3. Execute KEROYOKAN KONTRAKAN
+	var hp_before: int = tukang.hp
+	var kres: Dictionary = eng.execute_keroyokan()
+	_assert(kres["ok"] and tukang.hp < hp_before, "KEROYOKAN KONTRAKAN deals massive AoE damage")
+
+	# 4. Agung Mood Swing Stance boosts damage
+	var dmg_normal: int = int(DamageCalc.compute_attack(agung, tukang, agung.skills[0], 0.99, 0.99)["damage"])
+	eng.execute_action(agung, agung.skills[2], agung, true)  # Toggle Diem Marah
+	var dmg_diem: int = int(DamageCalc.compute_attack(agung, tukang, agung.skills[0], 0.99, 0.99)["damage"])
+	_assert(agung.agung_diem_mode and dmg_diem > dmg_normal, "Agung Mode Diem Marah boosts attack damage")
+
+	# 5. Khoirul Stamina Puasa boosts AGI/Evasion when HP < 50%
+	var agi_full: int = khoirul.effective_agi()
+	khoirul.hp = 40
+	_assert(khoirul.effective_agi() > agi_full, "Khoirul Stamina Puasa boosts AGI below 50% HP")
