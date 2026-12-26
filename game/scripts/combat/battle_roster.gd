@@ -4,8 +4,8 @@ extends RefCounted
 ## Factory for the 4 Active MCs and Chapter 1 test enemies.
 
 
-static func create_party() -> Array[BattlerData]:
-	return [_make_majid(), _make_khoirul(), _make_aan(), _make_agung()]
+static func create_party(has_handoko: bool = false) -> Array[BattlerData]:
+	return [_make_majid(has_handoko), _make_khoirul(), _make_aan(), _make_agung()]
 
 
 static func create_encounter(encounter_id: String) -> Array[BattlerData]:
@@ -22,7 +22,7 @@ static func create_tukang_sayur_encounter() -> Array[BattlerData]:
 	return [_make_tukang_sayur(), _make_kucing_garong(), _make_lampu_rt()]
 
 
-static func _make_majid() -> BattlerData:
+static func _make_majid(has_handoko: bool = false) -> BattlerData:
 	var b: BattlerData = BattlerData.new()
 	b.id = "majid"
 	b.display_name = "Majid"
@@ -36,8 +36,8 @@ static func _make_majid() -> BattlerData:
 	b.sprite_path = "res://assets/sprites/mc_majid_idle.png"
 	b.portrait_id = "majid"
 	b.affinities = {SkillData.Element.LANTERN: "RESIST"}
-	var basic_name: String = "Keranjang Handoko" if GameState.has_flag("has_handoko") else "Tabrak Jeremy"
-	var basic_pow: int = 18 if GameState.has_flag("has_handoko") else 14
+	var basic_name: String = "Keranjang Handoko" if has_handoko else "Tabrak Jeremy"
+	var basic_pow: int = 18 if has_handoko else 14
 	b.skills = [
 		SkillData.make("majid_basic", basic_name, "Serangan sepeda andalan Majid.", SkillData.Element.STRIKE, 0, basic_pow),
 		SkillData.make("majid_asdos", "Asdos Lecture", "Damage Code & ungkap Weakness musuh.", SkillData.Element.CODE, 8, 22, SkillData.TargetType.SINGLE_ENEMY, SkillData.Kind.ANALYZE),

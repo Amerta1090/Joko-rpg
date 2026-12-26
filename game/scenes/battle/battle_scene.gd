@@ -28,7 +28,7 @@ func _ready() -> void:
 	return_btn.pressed.connect(_on_return_pressed)
 
 	_encounter_id = GameState.pending_encounter_id
-	engine.setup(BattleRoster.create_party(), BattleRoster.create_encounter(_encounter_id))
+	engine.setup(BattleRoster.create_party(GameState.has_flag("has_handoko")), BattleRoster.create_encounter(_encounter_id))
 	AudioManager.play_bgm("battle")
 	if _encounter_id == "tukang_sayur":
 		AudioManager.play_sfx("bell_sayur")
