@@ -3,8 +3,8 @@ extends Node2D
 ## Joko Kanthil Residence (Kontrakan) — Chapter 1 Hub & Story Progression Controller.
 
 const TILE_SIZE: int = 16
-const MAP_W: int = 24
-const MAP_H: int = 16
+const MAP_W: int = 30
+const MAP_H: int = 17
 
 const PHASE_TINTS: Array = [
 	Color(0.95, 0.90, 0.85, 1.0),  # SUBUH_PAGI
@@ -94,12 +94,12 @@ func _build_map() -> void:
 			var tile_idx: int = 0
 			var is_wall: bool = false
 			if y >= 13:
-				tile_idx = 2
+				tile_idx = 10 if (x == 11 or x == 12) else 2  # Cobblestone walkway + grass yard
 			elif x == 0 or x == MAP_W - 1 or y == 0 or (y == 12 and x != 11 and x != 12):
-				tile_idx = 3
+				tile_idx = 9 if (y == 0 and x in [5, 10, 15, 23]) else 3  # Windows on north wall!
 				is_wall = true
-			elif x >= 16:
-				if x == 16 and y != 6 and y != 7:
+			elif x >= 19:
+				if x == 19 and y != 6 and y != 7:
 					tile_idx = 3
 					is_wall = true
 				else:
@@ -110,18 +110,25 @@ func _build_map() -> void:
 			if is_wall:
 				_add_wall_collider(x, y)
 
+	# Cozy woven rug in Ruang Tengah
+	for ry in range(5, 9):
+		for rx in range(8, 14):
+			_place_tile(rx, ry, 8)
 	_place_tile(11, 12, 7)
 	_place_tile(12, 12, 7)
 	_place_tile(3, 3, 4)
-	_place_tile(19, 3, 4)
-	_place_tile(9, 6, 6)
-	_place_tile(10, 6, 6)
+	_place_tile(24, 3, 4)
+	_place_tile(10, 6, 6)  # Table w/ laptop & mug
+	_place_tile(11, 6, 6)
+	_place_tile(2, 11, 11) # Potted plants
+	_place_tile(17, 11, 11)
+	_place_tile(17, 2, 11)
 
 	# Garage bike prop dynamically reflects Jeremy -> Stolen -> Handoko!
 	_garage_bike_sprite = Sprite2D.new()
 	_garage_bike_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_garage_bike_sprite.centered = false
-	_garage_bike_sprite.position = Vector2(20 * TILE_SIZE, 9 * TILE_SIZE)
+	_garage_bike_sprite.position = Vector2(24 * TILE_SIZE, 9 * TILE_SIZE)
 	floor_layer.add_child(_garage_bike_sprite)
 	_refresh_garage_bike()
 
@@ -196,8 +203,8 @@ func _spawn_npcs_and_objects() -> void:
 		])
 	)
 	_add_npc(
-		"Pak Joko (RT)", "pak_joko", "res://assets/sprites/enemy_lampu_rt.png",
-		Vector2(16 * TILE_SIZE, 14.2 * TILE_SIZE),
+		"Pak Joko (RT)", "pak_joko", "res://assets/sprites/npc_pak_joko_idle.png",
+		Vector2(17 * TILE_SIZE, 14.2 * TILE_SIZE),
 		PackedStringArray([]),
 		"pak_joko"
 	)
@@ -206,9 +213,9 @@ func _spawn_npcs_and_objects() -> void:
 		Vector2(7.5 * TILE_SIZE, 14.2 * TILE_SIZE)
 	)
 
-	_add_object("Kasur Garasi", Vector2(19.5 * TILE_SIZE, 3.5 * TILE_SIZE), "bed")
+	_add_object("Kasur Garasi", Vector2(24.5 * TILE_SIZE, 3.5 * TILE_SIZE), "bed")
 	_add_object("Kasur Kontrakan", Vector2(3.5 * TILE_SIZE, 3.5 * TILE_SIZE), "bed")
-	_add_object("Parkiran Sepeda", Vector2(20.5 * TILE_SIZE, 9.5 * TILE_SIZE), "garage_bike")
+	_add_object("Parkiran Sepeda", Vector2(24.5 * TILE_SIZE, 9.5 * TILE_SIZE), "garage_bike")
 
 
 func _add_npc(npc_name: String, pid: String, sprite_path: String, pos: Vector2, lines: PackedStringArray, act_type: String = "dialogue") -> void:
