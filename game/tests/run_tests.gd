@@ -151,3 +151,15 @@ func _test_combat_engine() -> void:
 	var rw: Dictionary = gs.grant_battle_rewards(120, 15000, "tukang_sayur")
 	_assert(bool(rw["leveled_up"]) and int(rw["new_level"]) >= 2, "XP >= 100 triggers Party Level Up")
 	_assert(String(rw["dropped_relic"]).find("Sandal Swallow") != -1, "Tukang Sayur drops Sandal Swallow Sakti relic")
+
+	# 8. Regression test: DialogueBox accepts untyped array literals (fixes Tukang Sayur tap/A bug!)
+	var dlg_packed: PackedScene = load("res://scenes/ui/dialogue_box.tscn")
+	var dlg: Node = dlg_packed.instantiate()
+	root.add_child(dlg)
+	dlg.start_dialogue(
+		[{"speaker": "Aan", "portrait": "aan", "text": "Tes dialog Tukang Sayur!"}],
+		[{"id": "start_tukang_sayur", "label": "Tantang!"}]
+	)
+	_assert(dlg.is_active(), "DialogueBox activates cleanly with untyped Array literals")
+	dlg.close()
+	dlg.queue_free()

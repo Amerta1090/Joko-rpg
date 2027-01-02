@@ -68,31 +68,36 @@ def draw_tall_hero(
         c[max(0, y0):min(48, y1), max(0, x0):min(32, x1)] = col
 
     # --- 1. HEAD & FACE (expressive 3/4-inspired front view, x: 10..22, y: 7..19) ---
-    rect(10, 8 + bob, 22, 18 + bob, SKIN)
-    rect(11, 18 + bob, 21, 19 + bob, SKIN_SH)     # tapered jawline (not a square box!)
-    rect(12, 19 + bob, 20, 20 + bob, SKIN_SH)     # chin
-    rect(11, 8 + bob, 18, 11 + bob, SKIN_HI)      # forehead highlight
-    rect(20, 10 + bob, 22, 17 + bob, SKIN_SH)     # right cheek depth shadow
+    s_hi = SKIN if style == "agung" else SKIN_HI
+    s_mid = SKIN_SH if style == "agung" else SKIN
+    s_sh = SKIN_DEEP if style == "agung" else SKIN_SH
+    rect(10, 8 + bob, 22, 18 + bob, s_mid)
+    rect(11, 18 + bob, 21, 19 + bob, s_sh)     # tapered jawline (not a square box!)
+    rect(12, 19 + bob, 20, 20 + bob, s_sh)     # chin
+    rect(11, 8 + bob, 18, 11 + bob, s_hi)      # forehead highlight
+    rect(20, 10 + bob, 22, 17 + bob, s_sh)     # right cheek depth shadow
     # Ears
-    rect(9, 12 + bob, 10, 15 + bob, SKIN_SH)
-    rect(22, 12 + bob, 23, 15 + bob, SKIN_SH)
+    rect(9, 12 + bob, 10, 15 + bob, s_sh)
+    rect(22, 12 + bob, 23, 15 + bob, s_sh)
 
     # --- 2. CHARACTER-SPECIFIC HAIR / HEADGEAR & EXPRESSION ---
     if style == "majid":
-        # Tousled parted hero hair with warm highlight tufts
+        # Tousled parted hero hair + signature glasses!
         rect(9, 4 + bob, 23, 9 + bob, NIGHT_DEEP)
         rect(10, 3 + bob, 21, 6 + bob, NIGHT_DEEP)
         rect(11, 4 + bob, 17, 6 + bob, SLATE_DARK)
-        rect(8, 6 + bob, 11, 13 + bob, NIGHT_DEEP)
-        rect(21, 6 + bob, 24, 13 + bob, NIGHT_DEEP)
-        # Heroic swept bangs
-        rect(11, 8 + bob, 14, 11 + bob, NIGHT_DEEP)
+        rect(8, 6 + bob, 11, 12 + bob, NIGHT_DEEP)
+        rect(21, 6 + bob, 24, 12 + bob, NIGHT_DEEP)
+        rect(11, 8 + bob, 14, 10 + bob, NIGHT_DEEP)
         rect(17, 8 + bob, 20, 10 + bob, NIGHT_DEEP)
-        # Confident eyes + friendly grin
-        rect(12, 12 + bob, 14, 15 + bob, OUTLINE)
-        rect(18, 12 + bob, 20, 15 + bob, OUTLINE)
-        c[12 + bob, 12] = WHITE
-        c[12 + bob, 18] = WHITE
+        # Signature rectangular dark glasses!
+        rect(11, 11 + bob, 15, 15 + bob, OUTLINE)
+        rect(17, 11 + bob, 21, 15 + bob, OUTLINE)
+        rect(15, 12 + bob, 17, 13 + bob, OUTLINE)
+        rect(12, 12 + bob, 14, 14 + bob, SKIN_HI)
+        rect(18, 12 + bob, 20, 14 + bob, SKIN_HI)
+        c[13 + bob, 13] = OUTLINE
+        c[13 + bob, 19] = OUTLINE
         rect(14, 16 + bob, 18, 17 + bob, SKIN_DEEP)
         c[16 + bob, 15] = WHITE
         c[16 + bob, 16] = WHITE
@@ -135,19 +140,19 @@ def draw_tall_hero(
         rect(14, 16 + bob, 18, 17 + bob, SKIN_DEEP)
 
     elif style == "agung":
-        # Longer wavy center-parted hair + cheeky wide grin + slight stache!
-        rect(8, 4 + bob, 24, 9 + bob, NIGHT_DEEP)
+        # Masculine short-medium messy center-part hair (stops at ear level!) + tan skin + stache & wide grin!
+        rect(9, 4 + bob, 23, 9 + bob, NIGHT_DEEP)
         rect(10, 3 + bob, 22, 5 + bob, SLATE_DARK)
-        rect(7, 6 + bob, 11, 18 + bob, NIGHT_DEEP)   # longer side hair locks!
-        rect(21, 6 + bob, 25, 18 + bob, NIGHT_DEEP)
-        rect(15, 7 + bob, 17, 10 + bob, SKIN_HI)
-        # Mischievous eyes + wide white toothy grin!
+        rect(8, 6 + bob, 10, 12 + bob, NIGHT_DEEP)    # masculine short sides (no bob!)
+        rect(22, 6 + bob, 24, 12 + bob, NIGHT_DEEP)
+        rect(15, 7 + bob, 17, 10 + bob, s_hi)
+        # Mischievous eyes + mustache + wide white toothy grin!
         rect(12, 12 + bob, 14, 14 + bob, OUTLINE)
         rect(18, 12 + bob, 20, 14 + bob, OUTLINE)
         c[12 + bob, 12] = WHITE
         c[12 + bob, 18] = WHITE
-        rect(13, 15 + bob, 19, 16 + bob, SKIN_DEEP)  # subtle stache
-        rect(13, 16 + bob, 19, 18 + bob, WHITE)      # big cheeky grin!
+        rect(13, 15 + bob, 19, 16 + bob, OUTLINE)     # clear mustache
+        rect(13, 16 + bob, 19, 18 + bob, WHITE)       # big cheeky grin!
 
     elif style == "pak_joko":
         # Stern slicked-back dark hair + sharp brows + thin Pak RT mustache!
@@ -223,7 +228,7 @@ def draw_tall_hero(
         rect(6, la + 8, 9, la + 10, GRAY_LIGHT)        # wristwatch!
 
     elif style == "agung":
-        # Black Graphic T-Shirt (with red Himpunan emblem!) + Relaxed Sleeves
+        # Black Graphic T-Shirt (with red Himpunan emblem!) + Tan Arms
         rect(9, 20 + bob, 23, 34 + bob, NIGHT_DEEP)
         rect(10, 21 + bob, 17, 26 + bob, SLATE_DARK)
         rect(19, 22 + bob, 23, 34 + bob, OUTLINE)
@@ -231,8 +236,8 @@ def draw_tall_hero(
         rect(17, 25 + bob, 19, 27 + bob, YELLOW)
         rect(6, la, 9, la + 6, NIGHT_DEEP)
         rect(23, ra, 26, ra + 6, OUTLINE)
-        rect(6, la + 6, 9, la + 12, SKIN)
-        rect(23, ra + 6, 26, ra + 12, SKIN_SH)
+        rect(6, la + 6, 9, la + 12, s_mid)
+        rect(23, ra + 6, 26, ra + 12, s_sh)
 
     elif style == "pak_joko":
         # Dark Javanese Warden Coat + Gold Clasp + Glowing Eerie Green Lantern!

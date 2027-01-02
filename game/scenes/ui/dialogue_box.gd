@@ -12,10 +12,10 @@ signal choice_selected(choice_id: String)
 @onready var choices_box: VBoxContainer = %ChoicesBox
 @onready var next_hint: Label = %NextHint
 
-var _lines: Array[Dictionary] = []
+var _lines: Array = []
 var _index: int = 0
 var _active: bool = false
-var _choices: Array[Dictionary] = []
+var _choices: Array = []
 var _full_text: String = ""
 var _revealed: float = 0.0
 var _typing: bool = false
@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 		_finish_typing()
 
 
-func start_dialogue(lines: Array[Dictionary], choices: Array[Dictionary] = []) -> void:
+func start_dialogue(lines: Array, choices: Array = []) -> void:
 	if lines.is_empty():
 		return
 	_lines = lines
