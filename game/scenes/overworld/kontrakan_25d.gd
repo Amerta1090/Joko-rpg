@@ -9,7 +9,13 @@ const PHASE_SUN_COLORS: Array = [
 	Color(1.00, 0.56, 0.34),  # SORE_MAGRIB: deep orange sunset
 	Color(0.32, 0.42, 0.76),  # MALAM: cool moonlit night
 ]
-const PHASE_SUN_ENERGY: Array = [0.95, 1.25, 0.85, 0.35]
+const PHASE_SUN_ENERGY: Array = [0.62, 0.85, 0.58, 0.25]
+const PHASE_SPRITE_TINTS: Array = [
+	Color(1.0, 0.96, 0.92),
+	Color(1.0, 1.0, 1.0),
+	Color(1.0, 0.88, 0.78),
+	Color(0.76, 0.82, 0.96),
+]
 const PHASE_FOG_COLORS: Array = [
 	Color(0.24, 0.18, 0.28),
 	Color(0.30, 0.42, 0.58),
@@ -54,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	# Flickering Pak Joko eerie green streetlamp
 	_flicker_t += delta * 7.0
 	if joko_lamp != null:
-		joko_lamp.light_energy = 2.4 + 0.55 * sin(_flicker_t) + 0.25 * sin(_flicker_t * 3.7)
+		joko_lamp.light_energy = 1.35 + 0.3 * sin(_flicker_t) + 0.15 * sin(_flicker_t * 3.7)
 
 	if dialogue_box.is_active() or world_map.visible:
 		player.velocity = Vector3.ZERO
@@ -86,14 +92,14 @@ func _physics_process(delta: float) -> void:
 		_walk_timer = 0.0
 		player_sprite.texture = _tex_idle
 
-	# Smooth tilted HD-2D follow camera
+	# Smooth tilted HD-2D follow camera (pulled slightly back for full diorama view)
 	var target_cam: Vector3 = Vector3(
 		clampf(player.position.x * 0.65, -3.5, 3.5),
-		5.4,
-		player.position.z + 6.4
+		5.8,
+		player.position.z + 7.2
 	)
 	cam.position = cam.position.lerp(target_cam, 6.0 * delta)
-	cam.look_at(Vector3(player.position.x * 0.75, 0.5, player.position.z - 0.3), Vector3.UP)
+	cam.look_at(Vector3(player.position.x * 0.75, 0.45, player.position.z - 0.2), Vector3.UP)
 
 	var nearest: Dictionary = _get_nearest_interactable()
 	touch_controls.set_interact_prompt(String(nearest.get("name", "")) if not nearest.is_empty() else "")
@@ -132,7 +138,8 @@ func _apply_time_atmosphere(_day: int, phase: int) -> void:
 		world_env.environment.fog_light_color = PHASE_FOG_COLORS[idx]
 		world_env.environment.background_color = PHASE_FOG_COLORS[idx]
 		world_env.environment.ambient_light_color = PHASE_SUN_COLORS[idx]
-		world_env.environment.ambient_light_energy = 0.55 if idx != 3 else 0.25
+		world_env.environment.ambient_light_energy = 0.32 if idx != 3 else 0.18
+	player_sprite.modulate = PHASE_SPRITE_TINTS[idx]
 
 
 func _make_pixel_mat(tex_name: String, uv_scale: Vector3 = Vector3.ONE, emissive: Color = Color.BLACK) -> StandardMaterial3D:
@@ -193,9 +200,9 @@ func _build_3d_diorama() -> void:
 	_add_box(Vector3(6.6, 1.1, -1.2), Vector3(0.4, 2.2, 6.8), wall_side_mat, true) # East garage wall
 	# Interior divider between Ruang Tengah & Garage (with doorway gap at z = -0.5..1.2)
 	_add_box(Vector3(2.9, 1.0, -2.7), Vector3(0.3, 2.0, 3.6), wall_side_mat, true)
-	# Front porch wall split with wide doorway in center
-	_add_box(Vector3(-3.6, 0.85, 2.2), Vector3(5.2, 1.7, 0.3), wall_mat, true)
-	_add_box(Vector3(3.8, 0.85, 2.2), Vector3(5.6, 1.7, 0.3), wall_mat, true)
+	# Front porch low cutaway wall (height 0.42 so camera sees entire room, bike & yard cleanly!)
+	_add_box(Vector3(-3.6, 0.21, 2.2), Vector3(5.2, 0.42, 0.3), wall_mat, true)
+	_add_box(Vector3(3.8, 0.21, 2.2), Vector3(5.6, 0.42, 0.3), wall_mat, true)
 
 	# Slanted Javanese Clay Roof Overhang on North Wall
 	var roof: MeshInstance3D = _add_box(Vector3(0.2, 2.45, -4.2), Vector3(14.0, 0.28, 2.2), roof_mat)
@@ -238,7 +245,7 @@ func _build_3d_diorama() -> void:
 	_bike_sprite.pixel_size = 0.048
 	_bike_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_bike_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_bike_sprite.shaded = true
+	_bike_sprite.shaded = false
 	_bike_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_bike_sprite.position = Vector3(5.0, 0.42, 0.6)
 	add_child(_bike_sprite)
@@ -292,7 +299,7 @@ func _add_npc_3d(npc_name: String, pid: String, sprite_path: String, pos: Vector
 	spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	spr.shaded = true
+	spr.shaded = false
 	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	spr.position = pos
 	add_child(spr)

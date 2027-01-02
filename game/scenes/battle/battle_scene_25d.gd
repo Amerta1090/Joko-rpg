@@ -6,18 +6,18 @@ extends Node3D
 ## Level-Up Fanfare & Funny Relic Loot Drops!
 
 const ENEMY_POS: Array = [
-	Vector3(-2.3, 0.65, -0.7),
-	Vector3(-1.4, 0.65, 0.2),
-	Vector3(-2.2, 0.65, 1.1),
+	Vector3(-2.5, 0.65, -0.75),
+	Vector3(-1.45, 0.65, 0.15),
+	Vector3(-2.3, 0.65, 0.95),
 ]
 const PARTY_POS: Array = [
-	Vector3(1.5, 0.62, -0.9),
-	Vector3(2.0, 0.62, -0.2),
-	Vector3(2.4, 0.62, 0.5),
-	Vector3(2.8, 0.62, 1.2),
+	Vector3(1.15, 0.62, -0.85),
+	Vector3(1.75, 0.62, -0.25),
+	Vector3(2.25, 0.62, 0.35),
+	Vector3(2.75, 0.62, 0.95),
 ]
-const CAM_DEFAULT_POS: Vector3 = Vector3(0.2, 2.75, 5.4)
-const CAM_DEFAULT_LOOK: Vector3 = Vector3(0.0, 0.7, 0.0)
+const CAM_DEFAULT_POS: Vector3 = Vector3(0.0, 3.15, 7.6)
+const CAM_DEFAULT_LOOK: Vector3 = Vector3(0.0, 0.72, 0.0)
 
 @onready var cam: Camera3D = $Camera3D
 @onready var street_lamp: OmniLight3D = $AlleyLamp/LampLight
@@ -84,7 +84,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_flicker_t += delta * 6.5
 	if street_lamp != null:
-		street_lamp.light_energy = 2.6 + 0.45 * sin(_flicker_t) + 0.2 * sin(_flicker_t * 3.1)
+		street_lamp.light_energy = 1.45 + 0.3 * sin(_flicker_t) + 0.15 * sin(_flicker_t * 3.1)
 	cam.position = cam.position.lerp(_cam_target_pos, 5.5 * delta)
 	cam.look_at(_cam_target_look, Vector3.UP)
 
@@ -113,9 +113,11 @@ func _build_3d_alley_stage() -> void:
 	floor_m.position = Vector3(0.0, -0.1, 0.0)
 	add_child(floor_m)
 
-	# Back Jogja brick/plaster houses + Javanese roofs + glowing windows
+	# Back Jogja brick/plaster houses (moody night tint!) + Javanese roofs + glowing windows
 	var wall_m: StandardMaterial3D = _make_mat("tex_plaster_wall", Vector3(4, 1, 1))
+	wall_m.albedo_color = Color(0.42, 0.44, 0.58)
 	var roof_m: StandardMaterial3D = _make_mat("tex_roof_tile", Vector3(6, 2, 1))
+	roof_m.albedo_color = Color(0.55, 0.50, 0.60)
 	var win_m: StandardMaterial3D = StandardMaterial3D.new()
 	win_m.albedo_color = Color(1.0, 0.85, 0.45)
 	win_m.emission_enabled = true
@@ -158,7 +160,7 @@ func _spawn_3d_battlers() -> void:
 		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		spr.shaded = true
+		spr.shaded = false
 		spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		spr.position = ENEMY_POS[i % ENEMY_POS.size()]
 		add_child(spr)
@@ -205,8 +207,8 @@ func _advance_turn() -> void:
 		var p_idx: int = engine.party.find(actor)
 		if p_idx >= 0:
 			var ppos: Vector3 = _party_sprites[p_idx].position
-			_cam_target_pos = Vector3(ppos.x - 0.8, 2.35, ppos.z + 4.4)
-			_cam_target_look = Vector3(ppos.x - 1.2, 0.75, ppos.z)
+			_cam_target_pos = Vector3(clampf(ppos.x * 0.22, -0.5, 0.55), 3.05, 7.1)
+			_cam_target_look = Vector3(0.0, 0.72, 0.0)
 		baton_btn.visible = was_one_more and _find_baton_partner(actor) != null
 		_render_player_controls(actor)
 		var b_tag: String = " [BATON +%d%%!]" % (engine.baton_stacks * 30) if engine.baton_stacks > 0 else ""
@@ -349,8 +351,8 @@ func _on_skill_pressed(actor: BattlerData, skill: SkillData) -> void:
 	var target: BattlerData = engine.enemies[selected_enemy_idx] if selected_enemy_idx < engine.enemies.size() else null
 	if selected_enemy_idx < _enemy_sprites.size():
 		var epos: Vector3 = _enemy_sprites[selected_enemy_idx].position
-		_cam_target_pos = Vector3(epos.x + 1.4, 2.0, epos.z + 3.4)
-		_cam_target_look = epos
+		_cam_target_pos = Vector3(epos.x * 0.35, 2.65, 5.8)
+		_cam_target_look = Vector3(epos.x * 0.55, 0.72, epos.z * 0.5)
 
 	var res: Dictionary = engine.execute_action(actor, skill, target)
 	var is_one_more: bool = bool(res.get("one_more", false))
