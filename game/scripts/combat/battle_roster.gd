@@ -36,12 +36,12 @@ static func _make_majid(has_handoko: bool = false) -> BattlerData:
 	b.sprite_path = "res://assets/sprites/mc_majid_idle.png"
 	b.portrait_id = "majid"
 	b.affinities = {SkillData.Element.LANTERN: "RESIST"}
-	var basic_name: String = "Keranjang Handoko" if has_handoko else "Tabrak Jeremy"
+	var basic_name: String = "Handoko Overdrive" if has_handoko else "Jeremy Charge"
 	var basic_pow: int = 18 if has_handoko else 14
 	b.skills = [
-		SkillData.make("majid_basic", basic_name, "Serangan sepeda andalan Majid.", SkillData.Element.STRIKE, 0, basic_pow),
-		SkillData.make("majid_asdos", "Asdos Lecture", "Damage Code & ungkap Weakness musuh.", SkillData.Element.CODE, 8, 22, SkillData.TargetType.SINGLE_ENEMY, SkillData.Kind.ANALYZE),
-		SkillData.make("majid_barokah", "Barokah Daaru Hiraa", "Pulihkan HP seluruh party (+30% pasif).", SkillData.Element.LANTERN, 12, 34, SkillData.TargetType.ALL_ALLIES, SkillData.Kind.HEAL),
+		SkillData.make("majid_basic", basic_name, "Serangan fisik cepat dengan momentum sepeda andalan.", SkillData.Element.STRIKE, 0, basic_pow),
+		SkillData.make("majid_asdos", "Peer Review", "Analisis dingin ala Asdos: damage Code & ungkap Weakness musuh.", SkillData.Element.CODE, 8, 22, SkillData.TargetType.SINGLE_ENEMY, SkillData.Kind.ANALYZE),
+		SkillData.make("majid_barokah", "Daaru Blessing", "Ketenangan 2 tahun pondok; pulihkan HP seluruh party (+30%).", SkillData.Element.LANTERN, 12, 34, SkillData.TargetType.ALL_ALLIES, SkillData.Kind.HEAL),
 	]
 	b.init_runtime()
 	return b
@@ -62,9 +62,9 @@ static func _make_khoirul() -> BattlerData:
 	b.portrait_id = "khoirul"
 	b.affinities = {SkillData.Element.STRIDE: "RESIST"}
 	b.skills = [
-		SkillData.make("khoirul_basic", "Tendangan Jogging", "Serangan fisik ringan.", SkillData.Element.STRIKE, 0, 13),
-		SkillData.make("khoirul_stride", "Phantom Stride", "Serangan cepat elemen Stride.", SkillData.Element.STRIDE, 7, 26),
-		SkillData.make("khoirul_krungu", "Aku Krunguuuu!", "Taunt musuh 2 giliran + naikkan Evasion & Counter!", SkillData.Element.JESTER, 6, 0, SkillData.TargetType.SELF, SkillData.Kind.TAUNT_COUNTER),
+		SkillData.make("khoirul_basic", "Sprint Kick", "Tendangan cepat tanpa ancang-ancang.", SkillData.Element.STRIKE, 0, 13),
+		SkillData.make("khoirul_stride", "Fasting Stride", "Langkah ringan pelari bulan puasa; damage Stride menembus angin.", SkillData.Element.STRIDE, 7, 26),
+		SkillData.make("khoirul_krungu", "Eavesdrop Counter", "Pancing musuh 2 giliran; serangan meleset dibalas 'Aku Krunguuuu!'", SkillData.Element.JESTER, 6, 0, SkillData.TargetType.SELF, SkillData.Kind.TAUNT_COUNTER),
 	]
 	b.init_runtime()
 	return b
@@ -85,9 +85,9 @@ static func _make_aan() -> BattlerData:
 	b.portrait_id = "aan"
 	b.affinities = {SkillData.Element.RESOLVE: "RESIST"}
 	b.skills = [
-		SkillData.make("aan_basic", "Tebasan Prinsip", "Serangan fisik kokoh.", SkillData.Element.STRIKE, 0, 15),
-		SkillData.make("aan_murka", "Murka Bel Pagi", "Hantaman elemen Prinsip penghancur Tukang Sayur!", SkillData.Element.RESOLVE, 8, 28),
-		SkillData.make("aan_guard", "Pokoke Ora", "Pasang perisai Prinsip (damage -50% & anti-DOWN).", SkillData.Element.RESOLVE, 5, 0, SkillData.TargetType.SELF, SkillData.Kind.GUARD_COVER),
+		SkillData.make("aan_basic", "Iron Bash", "Hantaman fisik kokoh tanpa kompromi.", SkillData.Element.STRIKE, 0, 15),
+		SkillData.make("aan_murka", "Dawn Breaker", "Tekad subuh yang menghancurkan gangguan pagi & musuh berisik.", SkillData.Element.RESOLVE, 8, 28),
+		SkillData.make("aan_guard", "Absolute Veto", "Kalau tidak mau ya tidak mau. Damage -50% & kebal DOWN.", SkillData.Element.RESOLVE, 5, 0, SkillData.TargetType.SELF, SkillData.Kind.GUARD_COVER),
 	]
 	b.init_runtime()
 	return b
@@ -108,9 +108,9 @@ static func _make_agung() -> BattlerData:
 	b.portrait_id = "agung"
 	b.affinities = {SkillData.Element.JESTER: "RESIST"}
 	b.skills = [
-		SkillData.make("agung_basic", "Lempar Mic Himpunan", "Serangan fisik absurd.", SkillData.Element.STRIKE, 0, 12),
-		SkillData.make("agung_lawak", "Lawakan Gila", "Serangan AoE elemen Lawak ke semua musuh.", SkillData.Element.JESTER, 10, 22, SkillData.TargetType.ALL_ENEMIES),
-		SkillData.make("agung_mood", "Mood Swing: Diem!", "Toggle Mode Melucu <-> Diem Marah (+40% ATK, +25% Crit).", SkillData.Element.RESOLVE, 4, 0, SkillData.TargetType.SELF, SkillData.Kind.STANCE_TOGGLE),
+		SkillData.make("agung_basic", "Council Strike", "Serangan cepat penuh improvisasi.", SkillData.Element.STRIKE, 0, 12),
+		SkillData.make("agung_lawak", "Jester's Gambit", "Serangan AoE elemen Jester ke seluruh musuh.", SkillData.Element.JESTER, 10, 22, SkillData.TargetType.ALL_ENEMIES),
+		SkillData.make("agung_mood", "Silent Wrath", "Mood Swing: beralih ke mode diam mematikan (+40% ATK, +25% Crit).", SkillData.Element.RESOLVE, 4, 0, SkillData.TargetType.SELF, SkillData.Kind.STANCE_TOGGLE),
 	]
 	b.init_runtime()
 	return b
