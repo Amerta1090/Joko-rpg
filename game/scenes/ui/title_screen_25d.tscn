@@ -1,0 +1,217 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/title_screen_25d.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/title_emblem.png" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="3"]
+
+[sub_resource type="Environment" id="Environment_title"]
+background_mode = 1
+background_color = Color(0.06, 0.05, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.38, 0.42, 0.68, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.38
+glow_bloom = 0.14
+fog_enabled = true
+fog_light_color = Color(0.08, 0.07, 0.16, 1)
+fog_density = 0.038
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+top_radius = 0.06
+bottom_radius = 0.08
+height = 2.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bulb"]
+albedo_color = Color(0.78, 1, 0.32, 1)
+emission_enabled = true
+emission = Color(0.78, 1, 0.32, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_bulb"]
+size = Vector3(0.3, 0.34, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_firefly"]
+size = Vector3(0.055, 0.055, 0.055)
+
+[node name="TitleScreen25D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_title")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 7, 4)
+light_color = Color(0.65, 0.76, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+
+[node name="PorchWarmLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -0.6)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 1.25
+omni_range = 6.5
+
+[node name="StreetLamp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -0.8)
+
+[node name="Post" type="MeshInstance3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Bulb" type="MeshInstance3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+material_override = SubResource("StandardMaterial3D_bulb")
+mesh = SubResource("BoxMesh_bulb")
+
+[node name="LampLight" type="OmniLight3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.2)
+light_color = Color(0.76, 1, 0.34, 1)
+light_energy = 1.8
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Fireflies" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.5)
+amount = 32
+lifetime = 4.5
+mesh = SubResource("BoxMesh_firefly")
+emission_shape = 3
+emission_box_extents = Vector3(6, 1.5, 3.5)
+gravity = Vector3(0, 0.12, 0)
+color = Color(0.996, 0.906, 0.38, 0.72)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 2.45, 6.8)
+current = true
+fov = 36.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="EmblemWrap" type="Control" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 8.0
+offset_right = 150.0
+offset_bottom = 78.0
+grow_horizontal = 2
+
+[node name="EmblemTex" type="TextureRect" parent="UI/EmblemWrap"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2")
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="UI/EmblemWrap"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -136.0
+offset_top = -12.0
+offset_right = 136.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.996, 0.906, 0.38, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 11
+text = "THE LEGENDS OF JOKO KANTHIL"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="UI/EmblemWrap"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = 5.0
+offset_right = 130.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
+text = "CH.1: TRAGEDI JEREMY & MURKA BEL PAGI"
+horizontal_alignment = 1
+
+[node name="MenuDock" type="HBoxContainer" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -195.0
+offset_top = -36.0
+offset_right = 195.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="NewGameBtn" type="Button" parent="UI/MenuDock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(138, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996, 0.906, 0.38, 1)
+text = "MULAI PETUALANGAN"
+
+[node name="ContinueBtn" type="Button" parent="UI/MenuDock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 26)
+layout_mode = 2
+text = "LANJUTKAN SAVE"
+
+[node name="InfoBtn" type="Button" parent="UI/MenuDock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+text = "INFO CIRCLE"
+
+[node name="InfoPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -175.0
+offset_top = -46.0
+offset_right = 175.0
+offset_bottom = 52.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/InfoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="InfoText" type="Label" parent="UI/InfoPanel/VBox"]
+layout_mode = 2
+text = "KONTRAKAN JOKO KANTHIL (2.5D HD-2D)
+4 MC: MAJID (JEREMY->HANDOKO), KHOIRUL (LARI PUASA), AAN (PRINSIP TEGAS), AGUNG (MOOD SWING).
+KONTROL: TAP LANTAI/NPC LANGSUNG ATAU GESER ANALOG KIRI!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseInfoBtn" type="Button" parent="UI/InfoPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "TUTUP"

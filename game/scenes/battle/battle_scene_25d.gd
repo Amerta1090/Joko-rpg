@@ -170,7 +170,7 @@ func _spawn_3d_battlers() -> void:
 		var p: BattlerData = engine.party[i]
 		var spr: Sprite3D = Sprite3D.new()
 		spr.texture = load(p.sprite_path)
-		spr.pixel_size = 0.042
+		spr.pixel_size = 0.032
 		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

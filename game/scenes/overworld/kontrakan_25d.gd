@@ -38,44 +38,77 @@ var _tex_walk1: Texture2D = preload("res://assets/sprites/mc_majid_walk1.png")
 var _tex_walk2: Texture2D = preload("res://assets/sprites/mc_majid_walk2.png")
 
 var _touch_vec: Vector2 = Vector2.ZERO
+var _walk_target: Vector3 = Vector3.ZERO
+var _has_walk_target: bool = false
+var _pending_interact_item: Dictionary = {}
 var _walk_timer: float = 0.0
 var _walk_step: int = 0
 var _flicker_t: float = 0.0
 var _interactables: Array[Dictionary] = []
+var _npc_sprites: Array[Sprite3D] = []
 var _bike_sprite: Sprite3D = null
+var _tap_ring: MeshInstance3D = null
+var _quest_marker: Label3D = null
 
 
 func _ready() -> void:
 	AudioManager.play_bgm("kontrakan")
 	_build_3d_diorama()
 	_spawn_hd2d_characters()
+	_build_markers()
 	_connect_ui()
 	_apply_time_atmosphere(TimeManager.day, TimeManager.current_phase)
+	_refresh_quest_marker()
 	TimeManager.time_changed.connect(_apply_time_atmosphere)
 	GameState.last_overworld_scene = "res://scenes/overworld/kontrakan_25d.tscn"
 	touch_controls._refresh_hud()
 
 
 func _physics_process(delta: float) -> void:
-	# Flickering Pak Joko eerie green streetlamp
+	# Flickering Pak Joko eerie green streetlamp & bouncing Quest Marker !
 	_flicker_t += delta * 7.0
 	if joko_lamp != null:
 		joko_lamp.light_energy = 1.35 + 0.3 * sin(_flicker_t) + 0.15 * sin(_flicker_t * 3.7)
+	if _quest_marker != null and _quest_marker.visible:
+		_quest_marker.position.y = 1.85 + 0.14 * sin(_flicker_t * 0.9)
+	for i in range(_npc_sprites.size()):
+		_npc_sprites[i].scale.y = 1.0 + 0.02 * sin(_flicker_t * 0.45 + float(i))
 
 	if dialogue_box.is_active() or world_map.visible:
 		player.velocity = Vector3.ZERO
 		player_sprite.texture = _tex_idle
+		_has_walk_target = false
+		if _tap_ring != null:
+			_tap_ring.visible = false
 		return
 
 	var kb: Vector2 = Vector2(
 		Input.get_axis("ui_left", "ui_right"),
 		Input.get_axis("ui_up", "ui_down")
 	)
-	var dir: Vector2 = _touch_vec if _touch_vec.length_squared() > 0.01 else kb
-	if dir.length() > 1.0:
-		dir = dir.normalized()
+	var manual_dir: Vector2 = _touch_vec if _touch_vec.length_squared() > 0.01 else kb
+	var dir: Vector2 = Vector2.ZERO
+	if manual_dir.length_squared() > 0.01:
+		_has_walk_target = false
+		_pending_interact_item = {}
+		if _tap_ring != null:
+			_tap_ring.visible = false
+		dir = manual_dir.limit_length(1.0)
+	elif _has_walk_target:
+		var to_t: Vector2 = Vector2(_walk_target.x - player.position.x, _walk_target.z - player.position.z)
+		var stop_dist: float = 1.35 if not _pending_interact_item.is_empty() else 0.28
+		if to_t.length() <= stop_dist:
+			_has_walk_target = false
+			if _tap_ring != null:
+				_tap_ring.visible = false
+			if not _pending_interact_item.is_empty():
+				var target_item: Dictionary = _pending_interact_item
+				_pending_interact_item = {}
+				_interact_with(target_item)
+		else:
+			dir = to_t.normalized()
 
-	player.velocity = Vector3(dir.x * 4.2, 0.0, dir.y * 4.2)
+	player.velocity = Vector3(dir.x * 4.5, 0.0, dir.y * 4.5)
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -6.2, 6.2)
 	player.position.z = clampf(player.position.z, -4.0, 5.2)
@@ -84,12 +117,14 @@ func _physics_process(delta: float) -> void:
 		if absf(dir.x) > 0.1:
 			player_sprite.flip_h = dir.x < 0.0
 		_walk_timer += delta
+		player_sprite.scale.y = 1.0 + 0.05 * absf(sin(_walk_timer * 22.0))
 		if _walk_timer >= 0.14:
 			_walk_timer = 0.0
 			_walk_step = 1 - _walk_step
 			player_sprite.texture = _tex_walk1 if _walk_step == 0 else _tex_walk2
 	else:
 		_walk_timer = 0.0
+		player_sprite.scale.y = 1.0 + 0.02 * sin(_flicker_t * 0.45)
 		player_sprite.texture = _tex_idle
 
 	# Smooth tilted HD-2D follow camera (pulled slightly back for full diorama view)
@@ -115,6 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _connect_ui() -> void:
 	touch_controls.move_changed.connect(func(v: Vector2) -> void: _touch_vec = v)
+	touch_controls.world_tapped.connect(_on_world_tapped)
 	touch_controls.interact_pressed.connect(_trigger_interact)
 	touch_controls.map_pressed.connect(func() -> void:
 		if not dialogue_box.is_active():
@@ -122,6 +158,82 @@ func _connect_ui() -> void:
 	)
 	touch_controls.save_pressed.connect(_quick_save)
 	dialogue_box.choice_selected.connect(_on_dialogue_choice)
+
+
+func _on_world_tapped(screen_pos: Vector2) -> void:
+	if dialogue_box.is_active() or world_map.visible:
+		return
+	var ray_origin: Vector3 = cam.project_ray_origin(screen_pos)
+	var ray_dir: Vector3 = cam.project_ray_normal(screen_pos)
+	if absf(ray_dir.y) < 0.001:
+		return
+	var t: float = -ray_origin.y / ray_dir.y
+	if t <= 0.0:
+		return
+	var hit: Vector3 = ray_origin + ray_dir * t
+	hit.x = clampf(hit.x, -5.8, 5.8)
+	hit.z = clampf(hit.z, -3.8, 4.9)
+
+	# Check if user tapped on an NPC or interactive object!
+	var clicked_item: Dictionary = {}
+	var best_d: float = 1.55 * 1.55
+	var hit2: Vector2 = Vector2(hit.x, hit.z)
+	for item: Dictionary in _interactables:
+		var ip: Vector3 = item["pos"]
+		var d: float = hit2.distance_squared_to(Vector2(ip.x, ip.z))
+		if d < best_d:
+			best_d = d
+			clicked_item = item
+
+	_walk_target = clicked_item["pos"] if not clicked_item.is_empty() else hit
+	_pending_interact_item = clicked_item
+	_has_walk_target = true
+	if _tap_ring != null:
+		_tap_ring.position = Vector3(_walk_target.x, 0.05, _walk_target.z)
+		_tap_ring.visible = true
+	AudioManager.play_sfx("ui")
+
+
+func _build_markers() -> void:
+	_tap_ring = MeshInstance3D.new()
+	var cm: CylinderMesh = CylinderMesh.new()
+	cm.top_radius = 0.42
+	cm.bottom_radius = 0.42
+	cm.height = 0.04
+	_tap_ring.mesh = cm
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.996, 0.906, 0.38, 0.72)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(0.996, 0.682, 0.204)
+	_tap_ring.material_override = mat
+	_tap_ring.visible = false
+	add_child(_tap_ring)
+
+	_quest_marker = Label3D.new()
+	_quest_marker.text = "!"
+	_quest_marker.font_size = 72
+	_quest_marker.modulate = Color(0.996, 0.906, 0.38, 1)
+	_quest_marker.outline_size = 12
+	_quest_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(_quest_marker)
+
+
+func _refresh_quest_marker() -> void:
+	if _quest_marker == null:
+		return
+	match GameState.ch1_stage:
+		0:
+			_quest_marker.position = Vector3(-3.0, 1.85, 3.9)  # Tukang Sayur!
+			_quest_marker.visible = true
+		1:
+			_quest_marker.position = Vector3(5.1, 1.85, -3.2)  # Kasur Garasi!
+			_quest_marker.visible = true
+		2:
+			_quest_marker.position = Vector3(3.2, 1.85, 3.9)   # Pak Joko!
+			_quest_marker.visible = true
+		_:
+			_quest_marker.visible = false
 
 
 func _quick_save() -> void:
@@ -295,14 +407,15 @@ func _spawn_hd2d_characters() -> void:
 func _add_npc_3d(npc_name: String, pid: String, sprite_path: String, pos: Vector3, lines: Array, act_type: String = "dialogue") -> void:
 	var spr: Sprite3D = Sprite3D.new()
 	spr.texture = load(sprite_path)
-	spr.pixel_size = 0.042
+	spr.pixel_size = 0.032 if sprite_path.find("enemy_") == -1 else 0.044
 	spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	spr.shaded = false
 	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	spr.position = pos
+	spr.position = Vector3(pos.x, 0.76 if sprite_path.find("enemy_") == -1 else 0.68, pos.z)
 	add_child(spr)
+	_npc_sprites.append(spr)
 	_interactables.append({
 		"name": npc_name,
 		"portrait": pid,
@@ -314,7 +427,7 @@ func _add_npc_3d(npc_name: String, pid: String, sprite_path: String, pos: Vector
 
 func _get_nearest_interactable() -> Dictionary:
 	var best: Dictionary = {}
-	var best_d: float = 1.85 * 1.85
+	var best_d: float = 2.0 * 2.0
 	var p2: Vector2 = Vector2(player.position.x, player.position.z)
 	for item: Dictionary in _interactables:
 		var ip: Vector3 = item["pos"]
@@ -330,8 +443,11 @@ func _trigger_interact() -> void:
 		dialogue_box.advance()
 		return
 	var item: Dictionary = _get_nearest_interactable()
-	if item.is_empty():
-		return
+	if not item.is_empty():
+		_interact_with(item)
+
+
+func _interact_with(item: Dictionary) -> void:
 	match String(item.get("type", "dialogue")):
 		"battle_tukang_sayur":
 			AudioManager.play_sfx("bell_sayur")

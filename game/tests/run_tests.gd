@@ -76,6 +76,7 @@ func _test_save_load_roundtrip() -> void:
 func _test_boot_scene_loads() -> void:
 	for path: String in [
 		"res://scenes/ui/title_screen.tscn",
+		"res://scenes/ui/title_screen_25d.tscn",
 		"res://scenes/ui/boot_test.tscn",
 		"res://scenes/ui/dialogue_box.tscn",
 		"res://scenes/ui/touch_controls.tscn",
