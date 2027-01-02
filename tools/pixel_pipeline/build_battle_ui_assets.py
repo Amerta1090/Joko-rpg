@@ -284,8 +284,7 @@ def main() -> None:
     make_9slice(SLATE_MID, SLATE_DARK, YELLOW, GOLD, WHITE, ui_dir / "ui_btn_hover.png")
     make_9slice(WOOD_DARK, OUTLINE, GOLD, WOOD_DARK, YELLOW, ui_dir / "ui_btn_pressed.png")
     build_all_icons(icon_dir)
-    add_glasses_to_majid_portrait(root / "game/assets/portraits/portrait_majid.png")
-    print("Generated ornate 9-slice UI frames, 9 pixel icons, and added Majid portrait glasses!")
+    print("Generated ornate 9-slice UI frames and 9 pixel icons!")
 
 
 if __name__ == "__main__":

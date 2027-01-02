@@ -62,6 +62,9 @@ var _party_sprites: Array[Sprite3D] = []
 var _cam_target_pos: Vector3 = CAM_DEFAULT_POS
 var _cam_target_look: Vector3 = CAM_DEFAULT_LOOK
 var _flicker_t: float = 0.0
+var _anim_t: float = 0.0
+var _party_pose_lock: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _battle_tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -100,11 +103,61 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_flicker_t += delta * 6.5
+	_anim_t += delta
 	if street_lamp != null:
 		street_lamp.light_energy = 1.45 + 0.3 * sin(_flicker_t) + 0.15 * sin(_flicker_t * 3.1)
 	cam.position = cam.position.lerp(_cam_target_pos, 5.5 * delta)
 	cam.look_at(_cam_target_look, Vector3.UP)
 	_update_overhead_hud_positions(delta)
+	_animate_battlers(delta)
+
+
+func _get_hero_pose_tex(hero_id: String, pose: String) -> Texture2D:
+	var key: String = "%s_%s" % [hero_id, pose]
+	if _battle_tex_cache.has(key):
+		return _battle_tex_cache[key]
+	var path: String = "res://assets/sprites/battle/battle_%s_%s.png" % [hero_id, pose]
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = load(path)
+		_battle_tex_cache[key] = tex
+		return tex
+	return null
+
+
+func _set_party_pose(p_idx: int, pose: String, hold_sec: float = 0.45) -> void:
+	if p_idx < 0 or p_idx >= _party_sprites.size() or p_idx >= engine.party.size():
+		return
+	var tex: Texture2D = _get_hero_pose_tex(engine.party[p_idx].id, pose)
+	if tex != null:
+		_party_sprites[p_idx].texture = tex
+		_party_pose_lock[p_idx] = hold_sec
+
+
+func _animate_battlers(delta: float) -> void:
+	# 2-frame alive JRPG combat ready stance for all 4 MCs!
+	var idle_pose: String = "idle1" if int(_anim_t * 2.4) % 2 == 0 else "idle2"
+	for i in range(_party_sprites.size()):
+		if i >= engine.party.size() or not engine.party[i].is_alive():
+			continue
+		if _party_pose_lock[i] > 0.0:
+			_party_pose_lock[i] -= delta
+		else:
+			var tex: Texture2D = _get_hero_pose_tex(engine.party[i].id, idle_pose)
+			if tex != null:
+				_party_sprites[i].texture = tex
+
+	# Alive idle motion for enemies (Tukang Sayur engine vibration, Kucing bounce, Lampu hover!)
+	for i in range(_enemy_sprites.size()):
+		if i >= engine.enemies.size() or not engine.enemies[i].is_alive():
+			continue
+		var e: BattlerData = engine.enemies[i]
+		var base_y: float = float(ENEMY_POS[i % ENEMY_POS.size()].y)
+		if e.id == "lampu_rt":
+			_enemy_sprites[i].position.y = base_y + 0.14 * sin(_anim_t * 3.2 + float(i))
+		elif e.id == "tukang_sayur":
+			_enemy_sprites[i].position.y = base_y + 0.03 * sin(_anim_t * 24.0)
+		else:
+			_enemy_sprites[i].scale.y = 1.0 + 0.04 * sin(_anim_t * 4.5 + float(i))
 
 
 func _make_mat(tex_name: String, uv: Vector3) -> StandardMaterial3D:
@@ -186,13 +239,14 @@ func _spawn_3d_battlers() -> void:
 	for i in range(engine.party.size()):
 		var p: BattlerData = engine.party[i]
 		var spr: Sprite3D = Sprite3D.new()
-		spr.texture = load(p.sprite_path)
-		spr.pixel_size = 0.032
+		var hd_tex: Texture2D = _get_hero_pose_tex(p.id, "idle1")
+		spr.texture = hd_tex if hd_tex != null else load(p.sprite_path)
+		spr.pixel_size = 0.024
 		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		spr.shaded = false
-		spr.flip_h = true
+		spr.flip_h = false  # HD battle sprites already face LEFT!
 		spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		spr.position = PARTY_POS[i % PARTY_POS.size()]
 		add_child(spr)
@@ -346,6 +400,10 @@ func _advance_turn() -> void:
 		for pi in range(engine.party.size()):
 			var d: int = hp_before[pi] - engine.party[pi].hp
 			if d > 0 and pi < _party_sprites.size():
+				if e_idx >= 0:
+					BattleVFX.play_enemy_vfx(self, actor, _enemy_sprites[e_idx].position, _party_sprites[pi].position)
+				_set_party_pose(pi, "hurt", 0.5)
+				_lunge_3d(_party_sprites[pi], 0.35)
 				_spawn_3d_popup(_party_sprites[pi].position + Vector3(0, 1.0, 0), "-%d" % d, Color(1.0, 0.42, 0.42))
 		AudioManager.play_sfx("hit", 0.08)
 		_show_logs(res.get("logs", []))
@@ -507,13 +565,17 @@ func _execute_pending_skill() -> void:
 
 	var p_idx: int = engine.party.find(actor)
 	if p_idx >= 0:
+		var use_pose: String = "attack" if skill.sp_cost == 0 else "cast"
+		_set_party_pose(p_idx, use_pose, 0.55)
 		_lunge_3d(_party_sprites[p_idx], -0.95)
 
 	var target: BattlerData = engine.enemies[selected_enemy_idx] if selected_enemy_idx < engine.enemies.size() else null
+	var target_pos: Vector3 = _enemy_sprites[selected_enemy_idx].position if selected_enemy_idx < _enemy_sprites.size() else Vector3(-1.9, 0.65, 0.2)
+	if p_idx >= 0:
+		BattleVFX.play_skill_vfx(self, actor, skill, _party_sprites[p_idx].position, target_pos, PARTY_POS, GameState.has_flag("has_handoko"))
 	if skill.target_type == SkillData.TargetType.SINGLE_ENEMY and selected_enemy_idx < _enemy_sprites.size():
-		var epos: Vector3 = _enemy_sprites[selected_enemy_idx].position
-		_cam_target_pos = Vector3(epos.x * 0.35, 2.6, 5.7)
-		_cam_target_look = Vector3(epos.x * 0.55, 0.72, epos.z * 0.5)
+		_cam_target_pos = Vector3(target_pos.x * 0.35, 2.6, 5.7)
+		_cam_target_look = Vector3(target_pos.x * 0.55, 0.72, target_pos.z * 0.5)
 
 	var hp_before: Array[int] = []
 	for e: BattlerData in engine.enemies:
@@ -758,6 +820,9 @@ func _show_result(victory: bool) -> void:
 	result_panel.visible = true
 	if victory:
 		AudioManager.play_sfx("weak")
+		for pi in range(engine.party.size()):
+			if engine.party[pi].is_alive():
+				_set_party_pose(pi, "victory", 10.0)
 		var rw: Dictionary = engine.total_rewards()
 		var prog: Dictionary = GameState.grant_battle_rewards(int(rw["xp"]), int(rw["rpg"]), _encounter_id)
 		var extra: String = ""
