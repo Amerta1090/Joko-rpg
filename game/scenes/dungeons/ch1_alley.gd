@@ -122,9 +122,9 @@ func _on_enemy_interact(item: Area2D) -> void:
 func _on_choice(cid: String) -> void:
 	if cid == "fight_bike_thief":
 		GameState.pending_encounter_id = "bike_thief"
-		GameState.battle_return_scene = "res://scenes/overworld/kontrakan.tscn"
-		SceneRouter.goto_scene("res://scenes/battle/battle_scene.tscn")
+		GameState.battle_return_scene = "res://scenes/overworld/kontrakan_25d.tscn"
+		SceneRouter.goto_scene("res://scenes/battle/battle_scene_25d.tscn")
 	elif cid == "fight_alley_patrol":
 		GameState.pending_encounter_id = "alley_patrol"
 		GameState.battle_return_scene = "res://scenes/dungeons/ch1_alley.tscn"
-		SceneRouter.goto_scene("res://scenes/battle/battle_scene.tscn")
+		SceneRouter.goto_scene("res://scenes/battle/battle_scene_25d.tscn")

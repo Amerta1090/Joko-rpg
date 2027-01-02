@@ -8,19 +8,46 @@ var enemies: Array[BattlerData] = []
 var turn_queue: Array[BattlerData] = []
 var current_actor: BattlerData = null
 var one_more_pending: bool = false
+var baton_stacks: int = 0
 var _one_more_used_on: Dictionary = {}  # enemy.id -> bool (resets each round)
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-func setup(p_party: Array[BattlerData], p_enemies: Array[BattlerData], seed_val: int = 0) -> void:
+func setup(p_party: Array[BattlerData], p_enemies: Array[BattlerData], seed_val: int = 0, party_lv: int = 1, relics: Array = []) -> void:
 	party = p_party
 	enemies = p_enemies
+	baton_stacks = 0
+	var lv_bonus: int = maxi(0, party_lv - 1)
+	for p: BattlerData in party:
+		p.max_hp += lv_bonus * 12
+		p.max_sp += lv_bonus * 5
+		p.atk += lv_bonus * 2
+		p.def += lv_bonus
+		for r_id in relics:
+			if String(r_id) == "sandal_swallow":
+				p.agi += 4
+			elif String(r_id) == "kacamata_joko":
+				p.def += 4
+			elif String(r_id) == "lanyard_himti":
+				p.atk += 5
+			elif String(r_id) == "gembok_jeremy":
+				p.max_hp += 20
+		p.hp = p.max_hp
+		p.sp = p.max_sp
 	if seed_val != 0:
 		_rng.seed = seed_val
 	else:
 		_rng.randomize()
 	_one_more_used_on.clear()
 	_rebuild_turn_queue()
+
+
+func baton_pass(next_actor: BattlerData) -> bool:
+	if not one_more_pending or next_actor == null or not next_actor.is_alive() or not next_actor.is_player:
+		return false
+	current_actor = next_actor
+	baton_stacks = mini(2, baton_stacks + 1)
+	return true
 
 
 func _rebuild_turn_queue() -> void:
@@ -44,6 +71,8 @@ func next_turn() -> BattlerData:
 	if one_more_pending and current_actor != null and current_actor.is_alive():
 		one_more_pending = false
 		return current_actor
+
+	baton_stacks = 0
 
 	while true:
 		if turn_queue.is_empty():
@@ -125,6 +154,8 @@ func execute_action(actor: BattlerData, skill: SkillData, target: BattlerData = 
 					continue
 
 				var dmg: int = int(res["damage"])
+				if actor.is_player and baton_stacks > 0:
+					dmg = int(round(float(dmg) * (1.0 + 0.30 * float(baton_stacks))))
 				t.hp = maxi(0, t.hp - dmg)
 				var tag: String = ""
 				if res["affinity"] == "WEAK":

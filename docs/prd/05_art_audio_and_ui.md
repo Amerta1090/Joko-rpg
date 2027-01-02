@@ -1,6 +1,7 @@
 # 05 — Art, Hybrid Pixel Art Pipeline, UI & Audio
 
-## 1. Spesifikasi Visual Pixel-Perfect (Android Landscape)
+## 1. Spesifikasi Visual 2.5D HD-2D Pixel-Perfect (Android Landscape)
+- **Arah Visual:** **True 2.5D HD-2D** (*Octopath Traveler × Persona 5 UI Energy*): Diorama 3D low-poly bertekstur pixel art + Normal Maps (`StandardMaterial3D` + `TEXTURE_FILTER_NEAREST`), pencahayaan 3D dinamis (`DirectionalLight3D` + `OmniLight3D` + `WorldEnvironment` fog/glow), partikel debu/kunang-kunang 3D, dan karakter `Sprite3D` (`24x32` shaded) yang melempar bayangan 3D nyata.
 - **Orientasi:** Landscape `16:9`.
 - **Native Viewport Resolution:** `480 x 270` px.
   - Skala integer mulus ke layar modern (`1920x1080` = 4x, `1440x810` = 3x, `2400x1080` dengan safe-area pillarboxing/letterboxing hitam atau UI anchor responsif).

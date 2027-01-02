@@ -28,7 +28,7 @@ func _on_new_game() -> void:
 	GameState.reset_new_game()
 	TimeManager.day = 1
 	TimeManager.current_phase = TimeManager.Phase.SUBUH_PAGI
-	SceneRouter.goto_scene("res://scenes/overworld/kontrakan.tscn")
+	SceneRouter.goto_scene("res://scenes/overworld/kontrakan_25d.tscn")
 
 
 func _on_continue() -> void:
@@ -36,7 +36,7 @@ func _on_continue() -> void:
 	if SaveManager.load_slot(1) == OK:
 		var target: String = GameState.last_overworld_scene
 		if target == "" or not ResourceLoader.exists(target):
-			target = "res://scenes/overworld/kontrakan.tscn"
+			target = "res://scenes/overworld/kontrakan_25d.tscn"
 		SceneRouter.goto_scene(target)
 	else:
 		_on_new_game()

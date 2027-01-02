@@ -28,7 +28,7 @@ func _build_list() -> void:
 		c.queue_free()
 
 	var locs: Array = [
-		{"id": "kontrakan", "scene": "res://scenes/overworld/kontrakan.tscn", "name": "Joko Kanthil Residence (Kontrakan)", "unlocked": true, "note": "Base Camp & Garasi Majid"},
+		{"id": "kontrakan", "scene": "res://scenes/overworld/kontrakan_25d.tscn", "name": "Joko Kanthil Residence (2.5D HD-2D)", "unlocked": true, "note": "Base Camp & Garasi Majid"},
 		{"id": "soto_simbok", "scene": "res://scenes/overworld/soto_simbok.tscn", "name": "Simbok's Broth Tavern (Soto Simbok)", "unlocked": true, "note": "Toko Makanan Buff HP/SP"},
 		{"id": "ch1_alley", "scene": "res://scenes/dungeons/ch1_alley.tscn", "name": "Gang Gelap Pemburu Jeremy [DUNGEON CH.1]", "unlocked": GameState.ch1_stage >= 3, "note": "Buka setelah lapor Pak Joko" if GameState.ch1_stage < 3 else "Kejar Phantom Bike Thief!"},
 		{"id": "amikom", "scene": "", "name": "Citadel of Amikom (Kampus)", "unlocked": false, "note": "Chapter 2 (Sprint 4)"},

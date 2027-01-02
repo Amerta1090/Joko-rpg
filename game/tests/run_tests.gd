@@ -81,9 +81,11 @@ func _test_boot_scene_loads() -> void:
 		"res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/world_map.tscn",
 		"res://scenes/overworld/kontrakan.tscn",
+		"res://scenes/overworld/kontrakan_25d.tscn",
 		"res://scenes/overworld/soto_simbok.tscn",
 		"res://scenes/dungeons/ch1_alley.tscn",
 		"res://scenes/battle/battle_scene.tscn",
+		"res://scenes/battle/battle_scene_25d.tscn",
 	]:
 		var packed: PackedScene = load(path)
 		_assert(packed != null, "%s loads cleanly" % path)
@@ -141,3 +143,10 @@ func _test_combat_engine() -> void:
 	_assert(gs.consume_item("soto_simbok"), "GameState.consume_item succeeds")
 	var boss_enc: Array[BattlerData] = BattleRoster.create_encounter("bike_thief")
 	_assert(boss_enc.size() == 2 and boss_enc[0].id == "bike_thief", "Phantom Bike Thief Boss encounter builds cleanly")
+
+	# 7. Baton Pass ("OPER KE TEMAN!") + Level-Up & Funny Relic Loot Drops
+	eng.one_more_pending = true
+	_assert(eng.baton_pass(khoirul) and eng.baton_stacks == 1, "Baton Pass transfers extra turn with +30% stack")
+	var rw: Dictionary = gs.grant_battle_rewards(120, 15000, "tukang_sayur")
+	_assert(bool(rw["leveled_up"]) and int(rw["new_level"]) >= 2, "XP >= 100 triggers Party Level Up")
+	_assert(String(rw["dropped_relic"]).find("Sandal Swallow") != -1, "Tukang Sayur drops Sandal Swallow Sakti relic")
